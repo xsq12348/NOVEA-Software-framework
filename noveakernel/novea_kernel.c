@@ -119,7 +119,7 @@ extern NOVEA_INFO noveaKernelDead()
 }
 
 //游戏初始化函数
-extern NOVEA_INFO noveaKernelInit(const char* name, int x, int y, int w, int h, int (*OwnerRegister)())
+extern NOVEA_INFO noveaKernelInit(int (*OwnerRegister)())
 {
 	if (novea_stage != NOVEA_STAGE_NULL 
 		&& novea_stage != NOVEA_STAGE_END)
@@ -349,22 +349,27 @@ extern NOVEA_INFO noveaKernelTaskRegister(unsigned int thread_id,
 	if(!novea_task_buffer)
 	{
 		printf("\033[31mError\033[0m | [noveaKernelTaskRegister] malloc failed\n");
-		assert(true);
+		assert(false);
 		return NOVEA_INFO_MEM_INS;
 	}
 
 	{
 		novea_task_buffer->fun.fun = fun;
 		novea_task_buffer->fun.fun_copy = fun_copy;
-		novea_task_buffer->fun.round = round;
+		novea_task_buffer->fun.round = (round ? round : 1);
 		novea_task_buffer->fun.data = data;
 		novea_task_buffer->fun.next_task = next_task;
 		novea_task_buffer->owner_id = thread_id;
 		novea_task_buffer->next = NOVEA_NULL;
+	
+		if (!novea_task_buffer->fun.fun
+			&& !novea_task_buffer->owner_id
+			&& novea_task_buffer->fun.fun_copy)
+			novea_task_buffer->fun.fun = noveaOwnerWait;
 	}
 
+	//追加到链表末尾
 	NOVEA_TASK* novea_task_temp = novea_task;
-
 	if(novea_task == NOVEA_NULL)
 		novea_task = novea_task_buffer;
 	else
@@ -530,7 +535,7 @@ extern NOVEA_INFO noveaKernelOwnerApply(bool get_len)
 	if(!novea_owner_buffer)
 	{
 		printf("\033[31mError\033[0m | [noveaKernelOwnerApply] realloc failed\n");
-		assert(true);
+		assert(false);
 		return NOVEA_INFO_ERROR_SERIOUS;
 	}
 	novea_owner = novea_owner_buffer;

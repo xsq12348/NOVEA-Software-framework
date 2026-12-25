@@ -1,10 +1,10 @@
 #include"novea_kernel.h"
 
 /*
-	Õâ¸öÎÄ¼şÓÃÓÚ²âÊÔ
-	ÄúÈç¹ûÔËĞĞÕâ¸öÎÄ¼ş
-	½«»á¿´µ½ÈçÏÂÊä³ö
-	ÄÇÃ´´ú±íÂß¼­ÕıÈ·
+	è¿™ä¸ªæ–‡ä»¶ç”¨äºæµ‹è¯•
+	æ‚¨å¦‚æœè¿è¡Œè¿™ä¸ªæ–‡ä»¶
+	å°†ä¼šçœ‹åˆ°å¦‚ä¸‹è¾“å‡º
+	é‚£ä¹ˆä»£è¡¨é€»è¾‘æ­£ç¡®
 		Info | [noveaKernelInit] Enter noveaKernelInit
 		Info | [noveaKernelInit] Init ok
 		Info | [noveaKernelRun] Enter noveaKernelRun
@@ -57,15 +57,10 @@ int delta(void* data)
 	return 0;
 }
 
-int p()
-{
-	return 0;
-}
-
 int task()
 {
 	/*
-		ÕâÒ»¶Î´ú±íÎ±´úÂë
+		è¿™ä¸€æ®µä»£è¡¨ä¼ªä»£ç 
 		{0:[alpha, beta]} {1:[gamma; delta]}
 	*/
 	static int index;

@@ -364,7 +364,7 @@ extern NOVEA_INFO noveaKernelTaskRegister(unsigned int thread_id,
 	
 		if (!novea_task_buffer->fun.fun
 			&& !novea_task_buffer->owner_id
-			&& novea_task_buffer->fun.fun_copy)
+			&& !novea_task_buffer->fun.fun_copy)
 			novea_task_buffer->fun.fun = noveaOwnerWait;
 	}
 

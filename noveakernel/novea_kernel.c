@@ -460,12 +460,14 @@ static int noveaOwnerGroup(void* lparam)
 static int noveaThreadCreate(int (*fuction)(void* lparam), const char* name, void* resource)
 {
 	//这里您可以替换多个库用的线程函数,比如SDL的SDL_CreateThreadRuntime
-	if (!CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)fuction, (LPVOID)resource, 0, NOVEA_NULL))
+	HANDLE handle = CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)fuction, (LPVOID)resource, 0, NOVEA_NULL);
+	if (!handle)
 	{
 		printf("\033[31mError\033[0m | [noveaThreadCreate] Failed to create thread\n");
 		//虽然前面调用是Warning,但是对于函数本身来说,是严重错误
 		return NOVEA_INFO_ERROR_AVERAGE;
 	}
+	CloseHandle(handle);
 	return NOVEA_INFO_SUCCESS;
 }
 

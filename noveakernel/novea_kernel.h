@@ -88,9 +88,9 @@
 				get_len 为 true 时返回当前所有者总数,任何阶段都可以查询
 				get_len 为 false 时:
 					START 阶段: 在 OwnerRegister 回调中注册新所有者,返回新的所有者总数
-					OVER 阶段: 释放所有所有者并清零,返回 0
+					OVER 阶段: 释放所有所有者并清零
 					RUN 阶段: 不注册,返回当前所有者总数
-					其他阶段: 不注册,返回 0
+					其他阶段: 不注册\
 				用户注册所有者必须在 noveaKernelInit 的 OwnerRegister 回调中进行
 
 		[4.5] noveaKernelTaskRegister
@@ -101,11 +101,10 @@
 				round: 当前任务包的执行次数,保证至少执行一次
 				next_task: 为 true 时,当前任务作为下一个任务包的起点
 				data: 用户数据指针,内核不负责释放
-				只能在 noveaKernelRun 的 TaskRegister 回调中调用,否则返回 3
-				没有所有者时返回 2,内存分配失败返回 1,成功返回 0
+				只能在 noveaKernelRun 的 TaskRegister 回调中调用
 
 		[4.6] noveaTaskPrint
-				打印当前帧任务链表信息,仅用于调试,返回 0
+				打印当前帧任务链表信息,仅用于调试
 
 [5] 任务分配
 		假定注册顺序
@@ -122,7 +121,7 @@
 					a4 a5执行round轮
 [6]	使用步骤
 		1, 编写 OwnerRegister 并在其中调用 noveaKernelOwnerApply(false) 注册子所有者
-		2, 调用 noveaKernelInit(..., OwnerRegister),确认返回 0
+		2, 调用 noveaKernelInit(..., OwnerRegister)
 		3, 编写 TaskRegister 并在其中调用 noveaKernelTaskRegister 注册任务
 		4, 调用 noveaKernelRun(TaskRegister),它会阻塞运行主循环直到窗口关闭
 		5, 调用 noveaKernelOver() 释放所有者和窗口资源

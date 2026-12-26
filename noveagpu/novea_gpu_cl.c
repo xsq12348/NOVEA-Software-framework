@@ -73,7 +73,7 @@ static struct
 extern unsigned int noveaGpuVsn()
 {
 	printf("NOVEA GPU | %d,%d,%d\n", novea_gpu_vsn[0], novea_gpu_vsn[1], novea_gpu_vsn[2]);
-	return (novea_gpu_vsn[0] << 16) | (novea_gpu_vsn[1] << 8) | novea_gpu_vsn[2];
+	return (novea_gpu_vsn[2] << 16) | (novea_gpu_vsn[1] << 8) | novea_gpu_vsn[0];
 }
 
 extern NOVEA_INFO noveaGpuSetSetting(float comput, 

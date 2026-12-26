@@ -77,15 +77,18 @@ static volatile bool novea_owner_idle = true;
 //注册任务
 static volatile bool task_register;
 
+//版本号
+static unsigned char novea_kernel_vsn[3] = { 1,2,0 };
+
 //线程分配器
 //根据id分配函数给线程,用于执行
 static NOVEA_TASK* noveaFunAssign(NOVEA_TASK* fun);
 
 //询问所有的所有者,如果全员空闲,则返回真
-static int noveaCallAllOwnerIdle(NOVEA_OWNER_ID* owner);
+static bool noveaCallAllOwnerIdle(NOVEA_OWNER_ID* owner);
 
 //询问所有的所有者,如果全员完成,则返回真
-static int noveaCallAllOwnerWait(NOVEA_OWNER_ID* owner);
+static bool noveaCallAllOwnerWait(NOVEA_OWNER_ID* owner);
 
 //完毕暂停节点
 static int noveaOwnerWait(void* data);
@@ -101,22 +104,16 @@ static int noveaTaskRun(NOVEA_OWNER_ID* group_main, NOVEA_TASK* task);
 static int noveaOwnerGroup(void* lparam);
 
 //创建线程
-static int noveaThreadCreate(int (*fuction)(void* lparam), const char* name, void* resource);
-
-//睡眠,这里您可以替换为其他跨平台或者其他系统函数,比如linux的sleep
-static int noveaSleep(unsigned int ms);
-
-static int noveaSleep(unsigned int ms)
-{
-	Sleep((DWORD)ms);
-	return (int)ms;
-}
+static NOVEA_INFO noveaThreadCreate(int (*fuction)(void* lparam), const char* name, void* resource);
 
 extern NOVEA_INFO noveaKernelDead()
 {
 	novea_stage = NOVEA_STAGE_RUNEND;
 	return NOVEA_INFO_SUCCESS;
 }
+
+//版本号
+extern unsigned int noveaGpuVsn();
 
 //游戏初始化函数
 extern NOVEA_INFO noveaKernelInit(int (*OwnerRegister)())
@@ -195,7 +192,7 @@ static int noveaMainOwnerRun(NOVEA_OWNER_ID* group_fun)
 	return NOVEA_INFO_SUCCESS;
 }
 
-static int noveaTaskRun(NOVEA_OWNER_ID* group_main, NOVEA_TASK* task)
+static NOVEA_INFO noveaTaskRun(NOVEA_OWNER_ID* group_main, NOVEA_TASK* task)
 {
 	//不存在任务即返回
 	if (task == NOVEA_NULL)
@@ -247,7 +244,7 @@ extern NOVEA_INFO noveaKernelRun(int(*TaskRegister)())
 		//等待所有所有者开始
 		while (true)
 		{
-			noveaSleep(1);
+			//noveaSleep(1);
 			unsigned int wait_owner_end = 0;
 			for (unsigned int index = 0; index < all; ++index)
 				if (novea_owner[index].type != NOVEA_OWNER_STATE_IDLE)
@@ -280,7 +277,7 @@ extern NOVEA_INFO noveaKernelRun(int(*TaskRegister)())
 			}
 			novea_task = NOVEA_NULL;
 		}
-		noveaSleep(1);
+		//noveaSleep(1);
 	}
 	novea_owner[0].type = NOVEA_OWNER_STATE_STOP;
 	novea_stage = NOVEA_STAGE_RUNEND;
@@ -304,7 +301,7 @@ extern NOVEA_INFO noveaKernelOver()
 		//等待所有所有者结束
 		while(true)
 		{
-			noveaSleep(1);
+			//noveaSleep(1);
 			unsigned int wait_owner_end = 0;
 			for(unsigned int index = 0; index < all; ++ index)
 				if(novea_owner[index].type != NOVEA_OWNER_STATE_STOP)
@@ -383,12 +380,12 @@ extern NOVEA_INFO noveaKernelTaskRegister(unsigned int thread_id,
 }
 
 //打印目前注册的任务
-extern NOVEA_INFO noveaTaskPrint()
+extern NOVEA_INFO noveaKernelTaskPrint()
 {
 	NOVEA_TASK* novea_task_temp = novea_task;
 	while (novea_task_temp)
 	{
-		printf("\033[97mInfo\033[0m | [noveaTaskPrint]\nTask owner_id: %u\nTask %p\nTask copy %p\nNext task %d\n-------------------------------------------------------------\n", novea_task_temp->owner_id, novea_task_temp->fun.fun, novea_task_temp->fun.fun_copy, novea_task_temp->fun.next_task);
+		printf("\033[97mInfo\033[0m | [noveaTaskPrint]\nTask owner_id: %u\nTask %p\nTask copy %p\nNext task %d\n-----------------------------\n", novea_task_temp->owner_id, novea_task_temp->fun.fun, novea_task_temp->fun.fun_copy, novea_task_temp->fun.next_task);
 		novea_task_temp = novea_task_temp->next;
 	}
 	return NOVEA_INFO_SUCCESS;
@@ -404,7 +401,7 @@ static int noveaOwnerGroup(void* lparam)
 		while (novea_owner_idle && novea_stage == NOVEA_STAGE_RUN)
 		{
 			group_fun->type = NOVEA_OWNER_STATE_IDLE;
-			noveaSleep(1);
+			//noveaSleep(1);
 		}
 
 		group_fun->type = NOVEA_OWNER_STATE_WORK;
@@ -448,7 +445,7 @@ static int noveaOwnerGroup(void* lparam)
 		while (!novea_owner_idle && novea_stage == NOVEA_STAGE_RUN)
 		{
 			group_fun->type = NOVEA_OWNER_STATE_WAIT;
-			noveaSleep(1);
+			//noveaSleep(1);
 		}
 
 	}
@@ -457,7 +454,7 @@ static int noveaOwnerGroup(void* lparam)
 }
 
 //创建线程
-static int noveaThreadCreate(int (*fuction)(void* lparam), const char* name, void* resource)
+static NOVEA_INFO noveaThreadCreate(int (*fuction)(void* lparam), const char* name, void* resource)
 {
 	//这里您可以替换多个库用的线程函数,比如SDL的SDL_CreateThreadRuntime
 	HANDLE handle = CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)fuction, (LPVOID)resource, 0, NOVEA_NULL);
@@ -472,9 +469,9 @@ static int noveaThreadCreate(int (*fuction)(void* lparam), const char* name, voi
 }
 
 //询问所有的所有者,如果全员空闲,则返回真
-static int noveaCallAllOwnerIdle(NOVEA_OWNER_ID* owner)
+static bool noveaCallAllOwnerIdle(NOVEA_OWNER_ID* owner)
 {
-	noveaSleep(1);
+	//noveaSleep(1);
 	unsigned int all_owner = (unsigned int)noveaKernelOwnerApply(true);
 	for (unsigned int index = 0; index < all_owner; ++index)
 		if (owner[index].type != NOVEA_OWNER_STATE_IDLE)
@@ -489,9 +486,9 @@ static int noveaOwnerIdle(NOVEA_OWNER_ID* owner)
 }
 
 //询问所有的所有者,如果全员完成,则返回真
-static int noveaCallAllOwnerWait(NOVEA_OWNER_ID* owner)
+static bool noveaCallAllOwnerWait(NOVEA_OWNER_ID* owner)
 {
-	noveaSleep(1);
+	//noveaSleep(1);
 	unsigned int all_owner = (unsigned int)noveaKernelOwnerApply(true);
 	for (unsigned int index = 0; index < all_owner; ++index)
 		if (owner[index].type != NOVEA_OWNER_STATE_WAIT)
@@ -584,4 +581,10 @@ static NOVEA_TASK* noveaFunAssign(NOVEA_TASK* fun)
 	}
 
 	return fun;
+}
+
+extern unsigned int noveaKernelVsn()
+{
+	printf("NOVEA KERNEL | %d,%d,%d\n", novea_kernel_vsn[0], novea_kernel_vsn[1], novea_kernel_vsn[2]);
+	return (novea_kernel_vsn[0] << 16) | (novea_kernel_vsn[1] << 8) | novea_kernel_vsn[2];
 }

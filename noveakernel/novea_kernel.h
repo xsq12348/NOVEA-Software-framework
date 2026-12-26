@@ -12,14 +12,22 @@
 * z 修复问题,重构
 * 不稳定版为-后缀
 * core.h
-* 0.0.1 2026.11.29 创建内核基础框架
-* 0.0.1 2026.12.13 完成任务调度全流程分发与运行
-* 0.0.1 2026.12.21 完成任务注册、调整任务数据结构并补全公开函数
-* 0.0.1 2026.12.23 删除 noveaOwnerRegister/noveaOwnerUnegister，统一所有者接口
-* 0.1.0 2026.12.25 完成任务包游标调度、IDLE/WAIT 状态分离和线程退出同步
-* 0.1.1 2026.12.25 补充所有者注册回调、生命周期及边界处理
-* 1.0.0 2026.12.25 内核任务调度第一版完成，发布 1.0.0
-* 1.0.1 2026.12.26 处理微不足道的线程句柄泄露问题
+* 0.0.1  2026.11.29 创建内核基础框架
+* 0.0.1  2026.12.13 完成任务调度全流程分发与运行
+* 0.0.1  2026.12.21 完成任务注册、调整任务数据结构并补全公开函数
+* 0.0.1  2026.12.23 删除 noveaOwnerRegister/noveaOwnerUnegister，统一所有者接口
+* 0.1.0  2026.12.25 完成任务包游标调度、IDLE/WAIT 状态分离和线程退出同步
+* 0.1.1  2026.12.25 补充所有者注册回调、生命周期及边界处理
+* 1.0.0  2026.12.25 内核任务调度第一版完成，发布 1.0.0
+* 1.0.1  2026.12.26 处理微不足道的线程句柄泄露问题
+* 1.1.0- 2026.12.26 优化了内部的逻辑,可能导致不稳定,但实测下来没有发现不稳定的情况
+*                   性能上,1.0.0的问题在于WinAPI的Sleep完全不稳定
+*                     实测下来最小睡眠时间是约16ms,如果使用SDL的睡眠函数或者其他更精确的睡眠函数会更好
+*                   因此1.0内核标准速度(轻负载)实际上是每秒31~32轮
+*                   内部Sleep已经去除,现在1.1版本的标准速度已经无法计算了,准确来说您的CPU能跑多快就有多快
+*                   不过对于调度内核来说,只要相对顺序正确就有意义
+*					noveaTaskPrint 修正名字为 noveaKernelTaskPrint
+* 1.2.0 2026.12.26 新添加了函数noveaKernelVsn, 用于版本号
 */
 
 /*
@@ -104,8 +112,14 @@
 				data: 用户数据指针,内核不负责释放
 				只能在 noveaKernelRun 的 TaskRegister 回调中调用
 
-		[4.6] noveaTaskPrint
+		[4.6] noveaKernelTaskPrint
 				打印当前帧任务链表信息,仅用于调试
+
+		[4.7] noveaKernelVsn
+              向标准输出打印形如 "NOVEA KERNEL | x,y,z" 的版本信息
+              将三个分量打包为一个 32 位无符号整数返回：
+                (z << 16) | (y << 8) | x
+
 
 [5] 任务分配
 		假定注册顺序
@@ -160,7 +174,7 @@ extern NOVEA_INFO noveaKernelTaskRegister(unsigned int thread_id,  //函数分�
 extern NOVEA_INFO noveaKernelDead();
 
 //打印目前注册的任务
-extern NOVEA_INFO noveaTaskPrint();
+extern NOVEA_INFO noveaKernelTaskPrint();
 
 //外部申请所有者
 //返回新的总数,表示注册成功对象,如果返回0,则表示注册失败
@@ -168,5 +182,8 @@ extern NOVEA_INFO noveaTaskPrint();
 //必须在指定回调函数入口OwnerRegister注册
 //内部行为: 如果是结束,则将总数改写为0,释放所有者并返回0
 extern NOVEA_INFO noveaKernelOwnerApply(bool get_len);
+
+//返回版本号
+extern unsigned int noveaKernelVsn();
 
 #endif // !NOVEA_CORE_H

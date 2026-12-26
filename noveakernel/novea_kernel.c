@@ -112,9 +112,6 @@ extern NOVEA_INFO noveaKernelDead()
 	return NOVEA_INFO_SUCCESS;
 }
 
-//版本号
-extern unsigned int noveaGpuVsn();
-
 //游戏初始化函数
 extern NOVEA_INFO noveaKernelInit(int (*OwnerRegister)())
 {
@@ -586,5 +583,5 @@ static NOVEA_TASK* noveaFunAssign(NOVEA_TASK* fun)
 extern unsigned int noveaKernelVsn()
 {
 	printf("NOVEA KERNEL | %d,%d,%d\n", novea_kernel_vsn[0], novea_kernel_vsn[1], novea_kernel_vsn[2]);
-	return (novea_kernel_vsn[0] << 16) | (novea_kernel_vsn[1] << 8) | novea_kernel_vsn[2];
+	return (novea_kernel_vsn[2] << 16) | (novea_kernel_vsn[1] << 8) | novea_kernel_vsn[0];
 }

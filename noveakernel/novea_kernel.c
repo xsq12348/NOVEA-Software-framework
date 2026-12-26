@@ -382,7 +382,7 @@ extern NOVEA_INFO noveaKernelTaskPrint()
 	NOVEA_TASK* novea_task_temp = novea_task;
 	while (novea_task_temp)
 	{
-		printf("\033[97mInfo\033[0m | [noveaTaskPrint]\nTask owner_id: %u\nTask %p\nTask copy %p\nNext task %d\n-----------------------------\n", novea_task_temp->owner_id, novea_task_temp->fun.fun, novea_task_temp->fun.fun_copy, novea_task_temp->fun.next_task);
+		printf("\033[97mInfo\033[0m | [noveaKernelTaskPrint]\nTask owner_id: %u\nTask %p\nTask copy %p\nNext task %d\n-----------------------------\n", novea_task_temp->owner_id, novea_task_temp->fun.fun, novea_task_temp->fun.fun_copy, novea_task_temp->fun.next_task);
 		novea_task_temp = novea_task_temp->next;
 	}
 	return NOVEA_INFO_SUCCESS;

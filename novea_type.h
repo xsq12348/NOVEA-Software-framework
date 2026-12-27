@@ -6,6 +6,7 @@
 #include<string.h> //内存块操作
 #include<stdarg.h> //可变参数列表
 #include<assert.h> //断言
+#include<stdint.h> //更多数据类型
 
 #define bool  _Bool
 #define true  (1) //真

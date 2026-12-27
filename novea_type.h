@@ -7,6 +7,9 @@
 #include<stdarg.h> //可变参数列表
 #include<assert.h> //断言
 #include<stdint.h> //更多数据类型
+#include<time.h> //时间
+#include<math.h> //数学函数
+#include <inttypes.h> //C99 定宽整数格式宏头文件
 
 #define bool  _Bool
 #define true  (1) //真

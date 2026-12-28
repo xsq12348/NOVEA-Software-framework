@@ -1,60 +1,57 @@
-#include "novea_utility.h"
+ï»¿#include "novea_utility.h"
 
 /*
-	noveaRandomFloat£º·µ»Ø [0,1) µÄ double¡£ÓÃ (next_u64() >> 11) * 0x1.0p-53£¬±È rand()/RAND_MAX ¾«¶È¸ß¡£
-	noveaRandomBool£ºnext_u64() & 1¡£
-	noveaRandomRangeF£º[lo, hi) ¸¡µã·¶Î§¡£
-	noveaRandomGaussian£ºBox-Muller »ò Marsaglia£¬ÕıÌ¬·Ö²¼¡£ÓÎÏ·/Ä£Äâ³£ÓÃ¡£
-	noveaRandomShuffle£ºFisher-Yates Ï´ÅÆ£¬void* base, size_t n, size_t elem_size¡£
-	noveaRandomPick£º´ÓÊı×éËæ»úÈ¡Ò»¸ö¡£
-	noveaRandomWeighted£º°´È¨ÖØÈ¡£¬ÀÛ»ıºÍ + ¶ş·Ö¡£
-	noveaRandomBytes£ºÌî³ä n ×Ö½ÚËæ»ú»º³å£¬ÓÃÓÚÃÜÔ¿/ÑÎ/ÁÙÊ±Ãû¡£
-	noveaRandomSeed£ºÓÃÊ±¼ä + µØÖ· + ¼ÆÊıÆ÷Éú³ÉÖÖ×Ó£¬±ÜÃâÃ¿´ÎÔËĞĞÍ¬ĞòÁĞ¡£
-	noveaHashFNV1a32£º32 Î»°æ±¾£¬0x811c9dc5 / 0x01000193¡£
-	noveaHashBytes£º´øÖÖ×ÓµÄ¹şÏ££¬·À¹şÏ£±íÅö×²¹¥»÷¡£
-	noveaHashCombine£º°ÑÁ½¸ö¹şÏ£ºÏ²¢£¬h1 ^ (h2 + 0x9e3779b9 + (h1<<6) + (h1>>2))£¬¹şÏ£±í³£ÓÃ¡£
-	noveaHashInt£º¶Ô int64_t/uint64_t Ö±½Ó¹şÏ££¬±ÜÃâ memcpy µ½ buffer¡£
-	noveaClamp / noveaLerp / noveaMap£ºÊıÖµÇ¯ÖÆ¡¢²åÖµ¡¢Çø¼äÓ³Éä¡£
-	noveaMin/noveaMax/noveaAbs£ººê»òÄÚÁª£¬±ÜÃâ std ÒÀÀµ¡£
-	noveaSwap£ºvoid* ·ºĞÍ½»»»£¬Åä elem_size¡£
-	noveaContains£ºÏßĞÔ²éÕÒ¡£
-	noveaBinarySearch£ºÓĞĞòÊı×é²éÕÒ¡£
-	noveaFormatSize£º×Ö½ÚÊı×ª "1.5 MB" Ö®Àà¡£
-	noveaStrTrim£ºÈ¥Ê×Î²¿Õ°×¡£
-	noveaStrSplit£º°´·Ö¸ô·ûÇĞ·Ö£¬·µ»ØÊı×é¡£
-	noveaStrToI64 / noveaStrToF64£º´ø´íÎóÂëµÄ½âÎö¡£
-	noveaI64ToStr£º°²È«ÕûÊı×ª×Ö·û´®£¨²»ÓÃ sprintf£©¡£
-	noveaStartsWith/noveaEndsWith£ºÇ°×º/ºó×ºÅĞ¶Ï¡£
-	noveaStrLower/noveaStrUpper£º´óĞ¡Ğ´×ª»»¡£
-	noveaNowMs£ºµ¥µ÷ºÁÃëÊ±¼ä´Á£¬¿çÆ½Ì¨£¨QueryPerformanceCounter / clock_gettime£©¡£
-	noveaNowUs£ºÎ¢Ãë°æ¡£
-	noveaBenchmark£ºÅÜÒ»¸öº¯Êı N ´Î£¬·µ»ØºÄÊ±£¬ÅäÖ®Ç°µÄÍÌÍÂ²âÊÔ¡£
-	noveaSleepMs£º¿çÆ½Ì¨ sleep¡£
-	noveaReadFile£º¶ÁÕû¸öÎÄ¼şµ½ malloc »º³å¡£
-	noveaWriteFile£ºĞ´»º³åµ½ÎÄ¼ş¡£
-	noveaFileExists£º´æÔÚĞÔ¼ì²é¡£
-	noveaPathJoin£º¿çÆ½Ì¨Â·¾¶Æ´½Ó£¨\ vs /£©¡£
-	noveaArena£º¼òµ¥ arena ·ÖÅäÆ÷£¬ÅúÁ¿·ÖÅä¡¢Ò»´ÎÊÍ·Å¡£
-	noveaDynArray£º¶¯Ì¬Êı×é£¬push/pop/reserve¡£
-	noveaHashMap£º¿ª·ÅÑ°Ö·¹şÏ£±í£¬Åä FNV-1a¡£
-	noveaRingBuffer£º»·ĞÎ»º³å¡£
-	noveaPopcount / noveaClz / noveaCtz£º¿çÆ½Ì¨£¬MSVC ÓÃ __popcnt64/_BitScanReverse64¡£
-	noveaNextPow2£ºÏòÉÏÈ¡ 2 µÄÃİ¡£
-	noveaIsPow2£ºÅĞ¶Ï 2 µÄÃİ¡£
-	noveaRotateLeft/noveaRotateRight£ºÑ­»·ÒÆÎ»£¬Ğ´ PRNG ³£ÓÃ¡£
-	noveaCRC32£ººÍ FNV »¥²¹µÄĞ£Ñé¡£
-	noveaBase64Encode/Decode£º±àÂë¹¤¾ß¡£
-	noveaHexEncode/Decode£ºÊ®Áù½øÖÆ¡£
-	noveaAdler32£ºÇáÁ¿Ğ£Ñé¡£
-	noveaRandomFloat + noveaRandomRangeF£¨Ëæ»ú×å×îÖ±½ÓÈ±¿Ú£©
-	noveaRandomSeed£¨·ñÔòÃ¿´ÎÔËĞĞĞòÁĞÏàÍ¬£©
-	noveaHashCombine + noveaHashString£¨¹şÏ£×åÅäÌ×£©
-	noveaClamp / noveaLerp / noveaMap£¨ÊıÖµ¹¤¾ß£¬¼¸ºõÃ¿¸öÏîÄ¿¶¼ÓÃ£©
+	noveaRandomFloatï¼šè¿”å› [0,1) çš„ doubleã€‚ç”¨ (next_u64() >> 11) * 0x1.0p-53ï¼Œæ¯” rand()/RAND_MAX ç²¾åº¦é«˜ã€‚
+	noveaRandomBoolï¼šnext_u64() & 1ã€‚
+	noveaRandomRangeFï¼š[lo, hi) æµ®ç‚¹èŒƒå›´ã€‚
+	noveaRandomGaussianï¼šBox-Muller æˆ– Marsagliaï¼Œæ­£æ€åˆ†å¸ƒã€‚æ¸¸æˆ/æ¨¡æ‹Ÿå¸¸ç”¨ã€‚
+	noveaRandomShuffleï¼šFisher-Yates æ´—ç‰Œï¼Œvoid* base, size_t n, size_t elem_sizeã€‚
+	noveaRandomPickï¼šä»æ•°ç»„éšæœºå–ä¸€ä¸ªã€‚
+	noveaRandomWeightedï¼šæŒ‰æƒé‡å–ï¼Œç´¯ç§¯å’Œ + äºŒåˆ†ã€‚
+	noveaRandomBytesï¼šå¡«å…… n å­—èŠ‚éšæœºç¼“å†²ï¼Œç”¨äºå¯†é’¥/ç›/ä¸´æ—¶åã€‚
+	noveaRandomSeedï¼šç”¨æ—¶é—´ + åœ°å€ + è®¡æ•°å™¨ç”Ÿæˆç§å­ï¼Œé¿å…æ¯æ¬¡è¿è¡ŒåŒåºåˆ—ã€‚
+	noveaHashFNV1a32ï¼š32 ä½ç‰ˆæœ¬ï¼Œ0x811c9dc5 / 0x01000193ã€‚
+	noveaHashBytesï¼šå¸¦ç§å­çš„å“ˆå¸Œï¼Œé˜²å“ˆå¸Œè¡¨ç¢°æ’æ”»å‡»ã€‚
+	noveaHashCombineï¼šæŠŠä¸¤ä¸ªå“ˆå¸Œåˆå¹¶ï¼Œh1 ^ (h2 + 0x9e3779b9 + (h1<<6) + (h1>>2))ï¼Œå“ˆå¸Œè¡¨å¸¸ç”¨ã€‚
+	noveaHashIntï¼šå¯¹ int64_t/uint64_t ç›´æ¥å“ˆå¸Œï¼Œé¿å… memcpy åˆ° bufferã€‚
+	noveaClamp / noveaLerp / noveaMapï¼šæ•°å€¼é’³åˆ¶ã€æ’å€¼ã€åŒºé—´æ˜ å°„ã€‚
+	noveaMin/noveaMax/noveaAbsï¼šå®æˆ–å†…è”ï¼Œé¿å… std ä¾èµ–ã€‚
+	noveaSwapï¼švoid* æ³›å‹äº¤æ¢ï¼Œé… elem_sizeã€‚
+	noveaContainsï¼šçº¿æ€§æŸ¥æ‰¾ã€‚
+	noveaBinarySearchï¼šæœ‰åºæ•°ç»„æŸ¥æ‰¾ã€‚
+	noveaFormatSizeï¼šå­—èŠ‚æ•°è½¬ "1.5 MB" ä¹‹ç±»ã€‚
+	noveaStrTrimï¼šå»é¦–å°¾ç©ºç™½ã€‚
+	noveaStrSplitï¼šæŒ‰åˆ†éš”ç¬¦åˆ‡åˆ†ï¼Œè¿”å›æ•°ç»„ã€‚
+	noveaStrToI64 / noveaStrToF64ï¼šå¸¦é”™è¯¯ç çš„è§£æã€‚
+	noveaStartsWith/noveaEndsWithï¼šå‰ç¼€/åç¼€åˆ¤æ–­ã€‚
+	noveaStrLower/noveaStrUpperï¼šå¤§å°å†™è½¬æ¢ã€‚
+	noveaNowMsï¼šå•è°ƒæ¯«ç§’æ—¶é—´æˆ³ï¼Œè·¨å¹³å°ï¼ˆQueryPerformanceCounter / clock_gettimeï¼‰ã€‚
+	noveaNowUsï¼šå¾®ç§’ç‰ˆã€‚
+	noveaReadFileï¼šè¯»æ•´ä¸ªæ–‡ä»¶åˆ° malloc ç¼“å†²ã€‚
+	noveaWriteFileï¼šå†™ç¼“å†²åˆ°æ–‡ä»¶ã€‚
+	noveaFileExistsï¼šå­˜åœ¨æ€§æ£€æŸ¥ã€‚
+	noveaPathJoinï¼šè·¨å¹³å°è·¯å¾„æ‹¼æ¥ï¼ˆ\ vs /ï¼‰ã€‚
+	noveaArenaï¼šç®€å• arena åˆ†é…å™¨ï¼Œæ‰¹é‡åˆ†é…ã€ä¸€æ¬¡é‡Šæ”¾ã€‚
+	noveaDynArrayï¼šåŠ¨æ€æ•°ç»„ï¼Œpush/pop/reserveã€‚
+	noveaHashMapï¼šå¼€æ”¾å¯»å€å“ˆå¸Œè¡¨ï¼Œé… FNV-1aã€‚
+	noveaRingBufferï¼šç¯å½¢ç¼“å†²ã€‚
+	noveaPopcount / noveaClz / noveaCtzï¼šè·¨å¹³å°ï¼ŒMSVC ç”¨ __popcnt64/_BitScanReverse64ã€‚
+	noveaNextPow2ï¼šå‘ä¸Šå– 2 çš„å¹‚ã€‚
+	noveaIsPow2ï¼šåˆ¤æ–­ 2 çš„å¹‚ã€‚
+	noveaRotateLeft/noveaRotateRightï¼šå¾ªç¯ç§»ä½ï¼Œå†™ PRNG å¸¸ç”¨ã€‚
+	noveaCRC32ï¼šå’Œ FNV äº’è¡¥çš„æ ¡éªŒã€‚
+	noveaBase64Encode/Decodeï¼šç¼–ç å·¥å…·ã€‚
+	noveaHexEncode/Decodeï¼šåå…­è¿›åˆ¶ã€‚
+	noveaAdler32ï¼šè½»é‡æ ¡éªŒã€‚
+	noveaRandomFloat + noveaRandomRangeFï¼ˆéšæœºæ—æœ€ç›´æ¥ç¼ºå£ï¼‰
+	noveaRandomSeedï¼ˆå¦åˆ™æ¯æ¬¡è¿è¡Œåºåˆ—ç›¸åŒï¼‰
+	noveaHashCombine + noveaHashStringï¼ˆå“ˆå¸Œæ—é…å¥—ï¼‰
+	noveaClamp / noveaLerp / noveaMapï¼ˆæ•°å€¼å·¥å…·ï¼Œå‡ ä¹æ¯ä¸ªé¡¹ç›®éƒ½ç”¨ï¼‰
 	noveaNowMs
-	noveaRandomShuffle£¨Ï´ÅÆ£¬ÓÎÏ·/Ä£Äâ³£ÓÃ£©
+	noveaRandomShuffleï¼ˆæ´—ç‰Œï¼Œæ¸¸æˆ/æ¨¡æ‹Ÿå¸¸ç”¨ï¼‰
 */
 
-// FNV-1aËã·¨µÄhashº¯Êı,¼ÆËãÈÎÒâÀàĞÍµÄÊı¾İ
+// FNV-1aç®—æ³•çš„hashå‡½æ•°,è®¡ç®—ä»»æ„ç±»å‹çš„æ•°æ®
 extern uint64_t noveaHashFNV1a64(const void *data, size_t size)
 {
 	const uint8_t *p = (const uint8_t *)data;
@@ -64,7 +61,7 @@ extern uint64_t noveaHashFNV1a64(const void *data, size_t size)
 	return h;
 }
 
-// FNV-1aËã·¨µÄhashº¯Êı,Ö÷ÒªÊÇ¼ÆËã×Ö·û´®
+// FNV-1aç®—æ³•çš„hashå‡½æ•°,ä¸»è¦æ˜¯è®¡ç®—å­—ç¬¦ä¸²
 extern uint64_t noveaHashFNV1a64String(const char *str)
 {
 	const uint8_t *p = (const uint8_t *)str;
@@ -77,7 +74,7 @@ extern uint64_t noveaHashFNV1a64String(const char *str)
 	return h;
 }
 
-// ·µ»Øuint64, ÕâÊÇ´¿º¯Êı, ÄÚ²¿ÎŞ×´Ì¬
+// è¿”å›uint64, è¿™æ˜¯çº¯å‡½æ•°, å†…éƒ¨æ— çŠ¶æ€
 extern int64_t noveaRandomSeed(uint64_t seed, int64_t start, int64_t end)
 {
 	if (start >= end)
@@ -87,7 +84,7 @@ extern int64_t noveaRandomSeed(uint64_t seed, int64_t start, int64_t end)
 	return rand_out;
 }
 
-//Ëæ»úº¯Êı,´æÔÚÄÚ²¿×´Ì¬,Ïß³Ì²»°²È«
+//éšæœºå‡½æ•°,å­˜åœ¨å†…éƒ¨çŠ¶æ€,çº¿ç¨‹ä¸å®‰å…¨
 extern int64_t noveaRandom(uint64_t seed, int64_t start, int64_t end)
 {
 	if (start >= end)
@@ -104,7 +101,7 @@ extern int64_t noveaRandom(uint64_t seed, int64_t start, int64_t end)
 }
 
 
-// ·µ»Ø[0, 1.f)µÄfloat,´æÔÚÄÚ²¿×´Ì¬,Ïß³Ì²»°²È«
+// è¿”å›[0, 1.f)çš„float,å­˜åœ¨å†…éƒ¨çŠ¶æ€,çº¿ç¨‹ä¸å®‰å…¨
 extern float noveaRandomFloat(uint64_t seed)
 {
 	int64_t f = noveaRandom(seed, 0, INT64_MAX);
@@ -112,15 +109,15 @@ extern float noveaRandomFloat(uint64_t seed)
 	return out;
 }
 
-// ·µ»Ø[0, 1.f)µÄfloat,ÕâÊÇ´¿º¯Êı,ÄÚ²¿ÎŞ×´Ì¬
+// è¿”å›[0, 1.f)çš„float,è¿™æ˜¯çº¯å‡½æ•°,å†…éƒ¨æ— çŠ¶æ€
 extern float noveaRandomFloatSeed(uint64_t seed)
 {
 	int64_t f = noveaRandomSeed(seed, 0, INT64_MAX);
-	float out = f * 1.0 / INT64_MAX;
+	float out = f * 1.f / INT64_MAX;
 	return out;
 }
 
-// ·µ»Ø[0, 1.f)µÄdouble,´æÔÚÄÚ²¿×´Ì¬,Ïß³Ì²»°²È«
+// è¿”å›[0, 1.f)çš„double,å­˜åœ¨å†…éƒ¨çŠ¶æ€,çº¿ç¨‹ä¸å®‰å…¨
 extern double noveaRandomDouble(uint64_t seed)
 {
 	int64_t f = noveaRandom(seed, 0, INT64_MAX);
@@ -128,7 +125,7 @@ extern double noveaRandomDouble(uint64_t seed)
 	return out;
 }
 
-// ·µ»Ø[0, 1.f)µÄdouble,ÕâÊÇ´¿º¯Êı,ÄÚ²¿ÎŞ×´Ì¬
+// è¿”å›[0, 1.f)çš„double,è¿™æ˜¯çº¯å‡½æ•°,å†…éƒ¨æ— çŠ¶æ€
 extern double noveaRandomDoubleSeed(uint64_t seed)
 {
 	int64_t f = noveaRandomSeed(seed, 0, INT64_MAX);
@@ -136,7 +133,7 @@ extern double noveaRandomDoubleSeed(uint64_t seed)
 	return out;
 }
 
-// ÈÎÒâÀàĞÍÊı×é·´×ª
+// ä»»æ„ç±»å‹æ•°ç»„åè½¬
 extern NOVEA_INFO noveaArrayReverse(void *arr, size_t arr_size, size_t byte_size)
 {
 	if (!arr)
@@ -173,21 +170,23 @@ extern NOVEA_INFO noveaArrayReverse(void *arr, size_t arr_size, size_t byte_size
 	return NOVEA_INFO_SUCCESS;
 }
 
-//¿ìËÙÅÅĞò
+//å¿«é€Ÿæ’åº
 extern void noveaSort(void *base, size_t nitems, size_t size, int (*compar)(const void *, const void *))
 {
 	qsort(base, nitems, size, compar);
 }
 
-//malloc + memcpy£¬·µ»Ø¸±±¾¡£
+//malloc + memcpyï¼Œè¿”å›å‰¯æœ¬ã€‚
 extern void* noveaMemdup(void *arr, size_t size)
 {
 	void* temp = malloc(size);
+	if (!temp)
+		return NOVEA_NULL;
 	memcpy(temp, arr, size);
 	return temp;
 }
 
-//noveaStrdup£º×Ö·û´®¸±±¾£¬¿çÆ½Ì¨£¨MSVC µÄ _strdup£©¡£
+//noveaStrdupï¼šå­—ç¬¦ä¸²å‰¯æœ¬ï¼Œè·¨å¹³å°ï¼ˆMSVC çš„ _strdupï¼‰ã€‚
 extern char* noveaStrdup(const char* str)
 {
 	size_t len = strlen(str) + 1;
@@ -196,3 +195,33 @@ extern char* noveaStrdup(const char* str)
 	return str_buffer;
 }
 
+//å®‰å…¨æ•´æ•°è½¬å­—ç¬¦ä¸²ï¼ˆä¸ç”¨ sprintfï¼‰ã€‚
+extern int noveaIntToStr(const char* num_str)
+{
+	return atoi(num_str);
+}
+
+//åŠ è½½æ–‡ä»¶å…¨éƒ¨å†…å®¹åˆ°å†…å­˜,è¿”å›é•¿åº¦
+extern size_t noveaFileLoad(const char* file_name, uint8_t** out_text)
+{
+	FILE* fp = fopen(file_name, "rb");
+	if (fp == NULL)
+	{
+		printf("\033[93mWarning\033[0m | [noveaFileLoad] Failed to read file[%s]\n", file_name);
+		goto error;
+	}
+	fseek(fp, 0, SEEK_END);
+	long int size = ftell(fp);
+	fseek(fp, 0, SEEK_SET);
+	if (size < 0)
+		goto error;
+	(*out_text) = (uint8_t*)malloc((size_t)size);
+	if (!*out_text)
+		goto error;
+	size_t len = fread((void*)(*out_text), sizeof(uint8_t), (size_t)size, fp);
+	fclose(fp);
+	return len;
+error:
+	*out_text = NOVEA_NULL;
+	return 0;
+}

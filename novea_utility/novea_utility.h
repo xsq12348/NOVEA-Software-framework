@@ -1,12 +1,19 @@
-#ifndef NOVEA_UTILITY_H
+ï»¿#ifndef NOVEA_UTILITY_H
 #define NOVEA_UTILITY_H
 
 #include"novea_type.h"
 
-//FNV-1aËã·¨µÄhashº¯Êı
+//FNV-1aç®—æ³•çš„hashå‡½æ•°
 extern uint64_t noveaHashFNV1a64(const void* data, size_t size);
 
-//Ëæ»úº¯Êı,´æÔÚÄÚ²¿×´Ì¬,Ïß³Ì²»°²È«
+//éšæœºå‡½æ•°,å­˜åœ¨å†…éƒ¨çŠ¶æ€,çº¿ç¨‹ä¸å®‰å…¨
 extern int64_t noveaRandom(uint64_t seed, int64_t start, int64_t end);
+
+extern NOVEA_INFO noveaArrayReverse(void* arr, size_t arr_size, size_t byte_size);
+extern int64_t noveaRandom(uint64_t seed, int64_t start, int64_t end);
+extern void* noveaMemdup(void* arr, size_t size);
+extern char* noveaStrdup(const char* str);
+extern int noveaIntToStr(const char* num_str);
+extern size_t noveaFileLoad(const char* file_name, uint8_t* out_text);
 
 #endif // !NOVEA_UTILITY_H

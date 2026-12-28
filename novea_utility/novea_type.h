@@ -1,4 +1,4 @@
-#ifndef NOVEA_TYPE_H
+﻿#ifndef NOVEA_TYPE_H
 #define NOVEA_TYPE_H
 
 #include<stdio.h> //文件/数据流操作

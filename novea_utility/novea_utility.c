@@ -9,7 +9,6 @@
 	noveaRandomPick：从数组随机取一个。
 	noveaRandomWeighted：按权重取，累积和 + 二分。
 	noveaRandomBytes：填充 n 字节随机缓冲，用于密钥/盐/临时名。
-	noveaRandomSeed：用时间 + 地址 + 计数器生成种子，避免每次运行同序列。
 	noveaHashFNV1a32：32 位版本，0x811c9dc5 / 0x01000193。
 	noveaHashBytes：带种子的哈希，防哈希表碰撞攻击。
 	noveaHashCombine：把两个哈希合并，h1 ^ (h2 + 0x9e3779b9 + (h1<<6) + (h1>>2))，哈希表常用。

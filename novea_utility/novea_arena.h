@@ -9,6 +9,11 @@
 * z 修复问题,重构
 * 不稳定版为-后缀
 * 0.0.0  2026.12.29 创建项目文件
+* 0.0.0  2026.12.29 添加了
+*                     noveaArenaRelease
+*                     noveaArenaAdd
+*                     noveaArenaOutput
+*                     noveaArenaApply
 */
 
 typedef struct
@@ -23,9 +28,12 @@ extern uint16_t noveaArenaApply(
 	uint32_t mem_size, //块大小
 	uint16_t block_size); //块数量
 
-//申请更多的块, 只能多不能少
-extern NOVEA_INFO noveaArenaApply(uint64_t block_size);
+//输出内存状态
+extern NOVEA_INFO noveaArenaOutput();
+
+//申请更多的块, 只能多不能少, 返回块的数量
+extern uint16_t noveaArenaAdd(uint32_t block_count);
 
 //申请销毁内存池
-extern NOVEA_INFO noveaArenaRelease(uint64_t mem_size);
+extern NOVEA_INFO noveaArenaRelease();
 #endif

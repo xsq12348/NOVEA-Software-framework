@@ -70,7 +70,10 @@ extern uint16_t noveaArenaApply(
 	}
 	novea_apply = true;
 	novea_arena.blocks.mem_size = mem_size;
-	return noveaArenaAdd(block_count);
+	block_count = noveaArenaAdd(block_count);
+	if(!block_count)
+		novea_apply = false;
+	return block_count;
 }
 
 // 输出内存状态
@@ -100,7 +103,7 @@ extern NOVEA_INFO noveaArenaOutput()
 }
 
 // 申请更多的块, 只能多不能少, 返回块的数量
-extern uint16_t noveaArenaAdd(uint32_t block_count)
+extern uint16_t noveaArenaAdd(uint16_t block_count)
 {
 	if (!novea_apply)
 	{
@@ -162,6 +165,7 @@ extern NOVEA_INFO noveaArenaRelease()
 	}
 	free(novea_arena.blocks.block);
 	novea_arena.blocks.block = NOVEA_NULL;
+	novea_arena.blocks.mem_size = 0;
 	novea_arena.blocks.size = 0;
 	return NOVEA_INFO_SUCCESS;
 }
@@ -181,8 +185,15 @@ extern NOVEA_INFO noveaArenaMemSave(const char* name)
 		return NOVEA_INFO_WARNING;
 	}
 	fwrite(&novea_arena.blocks.size, sizeof(uint16_t), 1, fp);
+	fwrite(&novea_arena.blocks.mem_size, sizeof(uint32_t), 1, fp);	
 	for(unsigned int index = 0; index < novea_arena.blocks.size; ++index)
-		fwrite(&novea_arena.blocks.block[index].mem, sizeof(uint8_t) * novea_arena.blocks.mem_size, 1, fp);
+	{
+		uint32_t size = novea_arena.blocks.block[index].records.size;
+		fwrite(&size, sizeof(uint32_t), 1, fp);
+		for(unsigned int index_2 = 0; index_2 < size; ++index_2)
+			fwrite(&novea_arena.blocks.block[index].records.paragraph[index_2], sizeof(NOVEA_MEM_PARAGRAPH), 1, fp);
+		fwrite(novea_arena.blocks.block[index].mem, sizeof(uint8_t) * novea_arena.blocks.mem_size, 1, fp);
+	}
 	fclose(fp);
 	return NOVEA_INFO_SUCCESS;
 }

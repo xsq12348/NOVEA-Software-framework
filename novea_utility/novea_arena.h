@@ -34,7 +34,7 @@ extern uint16_t noveaArenaApply(
 extern NOVEA_INFO noveaArenaOutput();
 
 //申请更多的块, 只能多不能少, 返回块的数量
-extern uint16_t noveaArenaAdd(uint32_t block_count);
+extern uint16_t noveaArenaAdd(uint16_t block_count);
 
 //申请销毁内存池
 extern NOVEA_INFO noveaArenaRelease();

@@ -2,6 +2,8 @@
 #define NOVEA_ARENA_H
 #include "novea_type.h"
 
+#define NOVEA_MEM_BLOCK_MIN (1024 * sizeof(uint8_t))
+
 /*
 * x.y.z
 * x 大版本
@@ -36,4 +38,9 @@ extern uint16_t noveaArenaAdd(uint32_t block_count);
 
 //申请销毁内存池
 extern NOVEA_INFO noveaArenaRelease();
+
+//保存数据
+extern NOVEA_INFO noveaArenaMemSave(const char* name);
+
+
 #endif

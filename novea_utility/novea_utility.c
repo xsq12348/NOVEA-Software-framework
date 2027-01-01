@@ -139,7 +139,7 @@ extern int64_t noveaRandomSeed(uint64_t seed, int64_t start, int64_t end)
 	if (start >= end)
 		return start;
 	seed = seed * 6364136223846793005ull + 1442695040888963407ull;
-	int64_t rand_out = (int64_t)((seed ^ ((seed >> 32) ^ (seed << 32))) % (uint64_t)((uint64_t)end - (uint64_t)start) + (uint64_t)start);
+	int64_t rand_out = (int64_t)(seed % (uint64_t)((uint64_t)end - (uint64_t)start) + (uint64_t)start);
 	return rand_out;
 }
 
@@ -154,8 +154,8 @@ extern int64_t noveaRandom(uint64_t seed, int64_t start, int64_t end)
 		old_seed = seed;
 		normal_seed = seed;
 	}
-	normal_seed = normal_seed * 6364136223846793005ull + 1442695040888963407ull;
-	int64_t rand_out = (int64_t)((normal_seed ^ ((normal_seed >> 32) ^ (normal_seed << 32))) % (uint64_t)((uint64_t)end - (uint64_t)start) + (uint64_t)start);
+	normal_seed = noveaRandomSeed(normal_seed, start, end);
+	int64_t rand_out = (int64_t)normal_seed;
 	return rand_out;
 }
 

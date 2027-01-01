@@ -146,8 +146,6 @@ extern int64_t noveaRandomSeed(uint64_t seed, int64_t start, int64_t end)
 //随机函数,存在内部状态,线程不安全
 extern int64_t noveaRandom(uint64_t seed, int64_t start, int64_t end)
 {
-	if (start >= end)
-		return start;
 	static uint64_t normal_seed, old_seed;
 	if (old_seed != seed)
 	{
@@ -326,4 +324,112 @@ extern NOVEA_INFO noveaLogCreate(FILE* output,const char* log)
 	strftime(buffer, sizeof(buffer), "[%Y-%m-%d]%H:%M:%S", info);
 	fprintf(output, "%s|%s\n", buffer, log);
 	return NOVEA_INFO_SUCCESS;
+}
+
+//字符串前缀匹配,返回长度
+extern uint32_t noveaStrPre(const char* str_1, const char* str_2)
+{
+	if (!str_1 || !str_2)
+	{
+		printf("\033[93mWarning\033[0m | [noveaStrPre] str_1 or str_2 is nullptr\n");
+		return 0;
+	}
+
+	uint32_t index = 0;
+	while (str_1[index]
+		&& str_1[index] == str_2[index])
+		index++;
+	return index;
+}
+
+//字符串前缀匹配,忽略特定字符
+extern uint32_t noveaStrPreIgnore(const char* str_1, const char* str_2, char ch)
+{
+	if (!str_1 || !str_2)
+	{
+		printf("\033[93mWarning\033[0m | [noveaStrPre] str_1 or str_2 is nullptr\n");
+		return 0;
+	}
+
+	uint32_t index_1 = 0,
+		index_2 = 0,
+		index_all = 0;
+	while (str_1[index_1] && str_2[index_2])
+	{
+		while (str_1[index_1]
+			&& str_1[index_1] == ch)
+			index_1++;
+		while (str_2[index_2]
+			&& str_2[index_2] == ch)
+			index_2++;
+		if ((!str_1[index_1] || !str_2[index_2])
+			|| str_1[index_1] != str_2[index_2])
+			break;
+		index_all++;
+		index_1++;
+		index_2++;
+	}
+	return index_all;
+}
+
+//忽略字符,比较时忽略 igno_str 中出现的任意字符
+extern uint32_t noveaStrPreIgnoreStr(const char* str_1, const char* str_2, const char* igno_str)
+{
+	if (!str_1 || !str_2)
+	{
+		printf("\033[93mWarning\033[0m | [noveaStrPre] str_1 or str_2 is nullptr\n");
+		return 0;
+	}
+
+	uint32_t
+		index_1 = 0,
+		index_2 = 0,
+		index_all = 0;
+	size_t igno_str_len = strlen(igno_str);
+
+	while (str_1[index_1] && str_2[index_2])
+	{
+		while (str_1[index_1])
+		{
+			int alpha = 0;
+			for (unsigned int index = 0; index < igno_str_len; index++)
+				if (str_1[index_1] == igno_str[index])
+					alpha = 1;
+			if (alpha)
+				index_1++;
+			else
+				break;
+		}
+
+		while (str_2[index_2])
+		{
+			int alpha = 0;
+			for (unsigned int index = 0; index < igno_str_len; index++)
+				if (str_2[index_2] == igno_str[index])
+					alpha = 1;
+
+			if (alpha)
+				index_2++;
+			else
+				break;
+		}
+
+		if ((!str_1[index_1] || !str_2[index_2])
+			|| str_1[index_1] != str_2[index_2])
+			break;
+		index_all++;
+		index_1++;
+		index_2++;
+	}
+	return index_all;
+}
+
+//匹配字段出现位置,返回索引
+extern int32_t noveaStrStr(const char* str_scource, const char* str)
+{
+	char* index = strstr(str_scource, str);
+	if (index)
+		return (int32_t)(index - str_scource);
+	else
+		return NOVEA_INFO_PROMPT;
 }

@@ -1,5 +1,7 @@
-#ifndef NOVEA_TYPE_H
+﻿#ifndef NOVEA_TYPE_H
 #define NOVEA_TYPE_H
+
+#define _CRT_SECURE_NO_WARNINGS
 
 #include<stdio.h> //文件/数据流操作
 #include<stdlib.h> //内存分配/杂项工具
@@ -10,6 +12,7 @@
 #include<time.h> //时间
 #include<math.h> //数学函数
 #include <inttypes.h> //C99 定宽整数格式宏头文件
+#include<locale.h> //描述格式
 
 #define bool  _Bool
 #define true  (1) //真

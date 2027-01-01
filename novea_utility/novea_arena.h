@@ -2,7 +2,7 @@
 #define NOVEA_ARENA_H
 #include "novea_type.h"
 
-#define NOVEA_MEM_BLOCK_MIN (1024 * sizeof(uint8_t))
+#define NOVEA_MEM_BLOCK_MIN (1024 * sizeof(uint8_t)) //您修改这个是无用的,因为内部仍然保存了正确的宏副本
 
 /*
 * x.y.z
@@ -42,5 +42,7 @@ extern NOVEA_INFO noveaArenaRelease();
 //保存数据
 extern NOVEA_INFO noveaArenaMemSave(const char* name);
 
+//加载数据,此函数可以替代noveaArenaApply
+extern NOVEA_INFO noveaArenaMemLoad(const char* name);
 
 #endif

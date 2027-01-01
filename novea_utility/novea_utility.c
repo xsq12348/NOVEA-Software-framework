@@ -26,29 +26,89 @@
 	noveaStrLower/noveaStrUpper：大小写转换。
 	noveaNowMs：单调毫秒时间戳，跨平台（QueryPerformanceCounter / clock_gettime）。
 	noveaNowUs：微秒版。
-	noveaReadFile：读整个文件到 malloc 缓冲。
-	noveaWriteFile：写缓冲到文件。
 	noveaFileExists：存在性检查。
 	noveaPathJoin：跨平台路径拼接（\ vs /）。
-	noveaArena：简单 arena 分配器，批量分配、一次释放。
 	noveaDynArray：动态数组，push/pop/reserve。
 	noveaHashMap：开放寻址哈希表，配 FNV-1a。
 	noveaRingBuffer：环形缓冲。
 	noveaPopcount / noveaClz / noveaCtz：跨平台，MSVC 用 __popcnt64/_BitScanReverse64。
-	noveaNextPow2：向上取 2 的幂。
-	noveaIsPow2：判断 2 的幂。
 	noveaRotateLeft/noveaRotateRight：循环移位，写 PRNG 常用。
-	noveaCRC32：和 FNV 互补的校验。
 	noveaBase64Encode/Decode：编码工具。
-	noveaHexEncode/Decode：十六进制。
-	noveaAdler32：轻量校验。
-	noveaRandomFloat + noveaRandomRangeF（随机族最直接缺口）
-	noveaRandomSeed（否则每次运行序列相同）
-	noveaHashCombine + noveaHashString（哈希族配套）
-	noveaClamp / noveaLerp / noveaMap（数值工具，几乎每个项目都用）
-	noveaNowMs
 	noveaRandomShuffle（洗牌，游戏/模拟常用）
 */
+
+#undef NOVEA_ABS_TEMPLATE
+#define NOVEA_ABS_TEMPLATE(type, fun) \
+extern inline type fun(type num)\
+{\
+	return num < 0 ? -num : num;\
+}
+
+//绝对值函数
+NOVEA_ABS_TEMPLATE(int8_t, noveaAbsI8)
+NOVEA_ABS_TEMPLATE(int16_t, noveaAbsI16)
+NOVEA_ABS_TEMPLATE(int32_t, noveaAbsI32)
+NOVEA_ABS_TEMPLATE(int64_t, noveaAbsI64)
+NOVEA_ABS_TEMPLATE(float, noveaAbsf)
+NOVEA_ABS_TEMPLATE(double, noveaAbsd)
+extern inline _Bool noveaAbsBool(_Bool num) 
+{
+	return !num;
+}
+
+#undef NOVEA_CTZ_TEMPLATE
+#define NOVEA_CTZ_TEMPLATE(type, fun) extern type fun(type value)
+#define NOVEA_CTZ_BITS(type) const type static bits = (type)sizeof(type) * 8
+#define NOVEA_CTZ_STATE(type) type count = 0, buffer;
+#define NOVEA_CTZ_RETURN \
+count += !(value & 0x1);\
+return value ? count : count + 1;
+#define NOVEA_CTZ_BISECTION(bise, num) \
+buffer = (bits / bise) * !(value & num);\
+count += buffer;\
+value >>= buffer;
+
+extern uint8_t noveaCtzUi8(uint8_t value)
+{
+	NOVEA_CTZ_BITS(uint8_t);
+	NOVEA_CTZ_STATE(uint8_t);
+	NOVEA_CTZ_BISECTION(2, 0xf);
+	NOVEA_CTZ_BISECTION(4, 0x3);
+	NOVEA_CTZ_RETURN;
+}
+
+NOVEA_CTZ_TEMPLATE(uint16_t, noveaCtzUi16)
+{
+	NOVEA_CTZ_BITS(uint16_t);
+	NOVEA_CTZ_STATE(uint16_t);
+	NOVEA_CTZ_BISECTION(2, 0xff);
+	NOVEA_CTZ_BISECTION(4, 0xf);
+	NOVEA_CTZ_BISECTION(8, 0x3);
+	NOVEA_CTZ_RETURN;
+}
+
+NOVEA_CTZ_TEMPLATE(uint32_t, noveaCtzUi32)
+{
+	NOVEA_CTZ_BITS(uint32_t);
+	NOVEA_CTZ_STATE(uint32_t);
+	NOVEA_CTZ_BISECTION(2, 0xffff);
+	NOVEA_CTZ_BISECTION(4, 0xff);
+	NOVEA_CTZ_BISECTION(8, 0xf);
+	NOVEA_CTZ_BISECTION(16, 0x3);
+	NOVEA_CTZ_RETURN;
+}
+
+NOVEA_CTZ_TEMPLATE(uint64_t, noveaCtzUi64)
+{
+	NOVEA_CTZ_BITS(uint64_t);
+	NOVEA_CTZ_STATE(uint64_t);
+	NOVEA_CTZ_BISECTION(2, 0xffffffff);
+	NOVEA_CTZ_BISECTION(4, 0xffff);
+	NOVEA_CTZ_BISECTION(8, 0xff);
+	NOVEA_CTZ_BISECTION(16, 0xf);
+	NOVEA_CTZ_BISECTION(32, 0x3);
+	NOVEA_CTZ_RETURN;
+}
 
 // FNV-1a算法的hash函数,计算任意类型的数据
 extern uint64_t noveaHashFNV1a64(const void *data, size_t size)
@@ -96,7 +156,7 @@ extern int64_t noveaRandom(uint64_t seed, int64_t start, int64_t end)
 	}
 	normal_seed = normal_seed * 6364136223846793005ull + 1442695040888963407ull;
 	int64_t rand_out = (int64_t)((normal_seed ^ ((normal_seed >> 32) ^ (normal_seed << 32))) % (uint64_t)((uint64_t)end - (uint64_t)start) + (uint64_t)start);
-    return rand_out;
+	return rand_out;
 }
 
 
@@ -194,7 +254,7 @@ extern char* noveaStrdup(const char* str)
 	return str_buffer;
 }
 
-//安全整数转字符串（不用 sprintf）。
+//安全整数转字符串
 extern int noveaIntToStr(const char* num_str)
 {
 	return atoi(num_str);
@@ -210,17 +270,60 @@ extern size_t noveaFileLoad(const char* file_name, uint8_t** out_text)
 		goto error;
 	}
 	fseek(fp, 0, SEEK_END);
-	long int size = ftell(fp);
+	size_t size = ftell(fp);
 	fseek(fp, 0, SEEK_SET);
 	if (size < 0)
 		goto error;
-	(*out_text) = (uint8_t*)malloc((size_t)size);
+	(*out_text) = (uint8_t*)malloc(size);
 	if (!*out_text)
 		goto error;
-	size_t len = fread((void*)(*out_text), sizeof(uint8_t), (size_t)size, fp);
+	size_t len = fread((void*)(*out_text), sizeof(uint8_t), size, fp);
 	fclose(fp);
 	return len;
 error:
 	*out_text = NOVEA_NULL;
 	return 0;
+}
+
+//简单加密解密
+//明文调用一次,加密
+//密文调用一次,解密
+//兼容noveaHashFNV1a64, noveaRandomSeed的返回值,您可以直接用这些函数生成密钥
+extern NOVEA_INFO noveaEnDecrypt(uint8_t* data, size_t size, uint64_t key)
+{
+	if (!data || !size)
+	{
+		printf("\033[93mWarning\033[0m | [noveaEnDecrypt] Invalid data or size\n");
+		return NOVEA_INFO_WARNING;
+	}
+	for (size_t index = 0; index < size; ++index)
+	{
+		key = noveaRandomSeed(key, 0, INT64_MAX);
+		key ^= key >> 30;
+		key *= 0xbf58476d1ce4e5b9ull;
+		key ^= key >> 27;
+		key *= 0x94d049bb133111ebull;
+		key ^= key >> 31;
+		data[index] ^= (uint8_t)((key >> 56) & 0xff);
+	}
+	return NOVEA_INFO_SUCCESS;
+}
+
+//打印日志
+extern NOVEA_INFO noveaLogCreate(FILE* output,const char* log)
+{
+	if (!output)
+	{
+		printf("\033[93mWarning\033[0m | [noveaLogCreate] output is nullptr\n");
+		return NOVEA_INFO_WARNING;
+	}
+
+	time_t now_time;
+	struct tm* info;
+	char buffer[255];
+	time(&now_time);
+	info = localtime(&now_time);
+	strftime(buffer, sizeof(buffer), "[%Y-%m-%d]%H:%M:%S", info);
+	fprintf(output, "%s|%s\n", buffer, log);
+	return NOVEA_INFO_SUCCESS;
 }
